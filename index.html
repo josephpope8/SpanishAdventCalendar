@@ -30,6 +30,7 @@ button.n{background:var(--grn)}
 .s{position:fixed;top:-20px;color:var(--mut);opacity:.35;pointer-events:none;animation:f linear infinite}
 @keyframes f{to{transform:translateY(110vh) rotate(180deg)}}
 @media(prefers-reduced-motion:reduce){.s{display:none}}
+.tk{background:var(--bg);color:var(--ink);border:2px solid var(--line);margin:3px;padding:8px 12px}.ln{min-height:54px;border-bottom:2px dashed var(--line);padding:4px 0;margin-bottom:10px}.in{width:100%;padding:10px;font:18px system-ui;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 </style></head><body><div class="w">
 <h1>🎄 Calendario de Adviento</h1>
 <p class="sub">One new Spanish grammar door opens every day at 12:00 a.m. Eastern, December 2 – 25.</p>
@@ -63,6 +64,32 @@ const D={
 23:["🕰️","Conditional","“Would”: infinitive + -ía, -ías, -ía, -íamos, -ían. Same irregular stems as the future.","Me gustaría viajar. Iría a España.",["Yo ___ a España. (ir)|iría|iré|iba|0","Me ___ un chocolate caliente. (gustar)|gustaría|gustará|gustaba|0","Ella dijo que ___ mañana. (llegar)|llegaría|llegará|llega|0"]],
 24:["🌙","Present perfect","“Have done”: haber (he, has, ha, hemos, han) + participle (-ado / -ido). Irregular: hecho, escrito, visto, dicho, puesto, abierto.","He comprado los regalos.",["Yo ___ comido turrón.|he|has|ha|0","Ella ha ___ la carta. (escribir)|escribido|escrito|escribiendo|1","Nosotros ___ visto la nieve.|han|hemos|hay|1"]],
 25:["⭐","Subjunctive wishes","After ojalá (que), espero que, quiero que, use the present subjunctive: switch the vowel (-ar → -e, -er/-ir → -a).","Ojalá que tengas una feliz Navidad.",["Ojalá que ___ buen tiempo. (hacer)|haga|hace|hará|0","Espero que tú ___ feliz. (ser)|eres|seas|serás|1","Quiero que ellos ___ a la fiesta. (venir)|vengan|vienen|venir|0"]]};
+const E={2:["Ella ___ cansada hoy. (estar)|está","My brother is a teacher.|Mi hermano es profesor"],
+3:["___ árbol es grande. (the)|El","The snow is cold.|La nieve es fría"],
+4:["Nosotros ___ en la cocina. (trabajar)|trabajamos","I sing Christmas carols.|Canto villancicos"],
+5:["Tú ___ mucho. (leer)|lees","We live in Florida.|Vivimos en Florida"],
+6:["Yo ___ sed. (tener)|tengo","She is hungry.|Ella tiene hambre"],
+7:["Voy ___ comprar un regalo.|a","We are going to sing.|Vamos a cantar"],
+8:["Las flores son ___. (blanco)|blancas","The red lights are pretty.|Las luces rojas son bonitas"],
+9:["Me ___ los regalos. (gustar)|gustan","I like to dance.|Me gusta bailar"],
+10:["Nosotros ___ ir. (querer)|queremos","They can sleep here.|Ellos pueden dormir aquí"],
+11:["Ayer ella ___ un regalo. (comprar)|compró","Yesterday we ate turkey.|Ayer comimos pavo"],
+12:["Ellos ___ a la fiesta. (ir, pretérito)|fueron","I made a cake.|Hice un pastel"],
+13:["De niño, yo ___ mucho. (jugar)|jugaba","We used to sing every year.|Cantábamos cada año"],
+14:["Mientras ella ___, yo estudié. (dormir)|dormía","It was snowing when I arrived.|Nevaba cuando llegué"],
+15:["¿Las galletas? Yo ___ como. (pronombre)|las","I bought it. (the gift)|Lo compré"],
+16:["Ella ___ da un regalo a mí.|me","I give her a gift.|Le doy un regalo"],
+17:["Ellos ___ duchan. (reflexivo)|se","I wake up early.|Me despierto temprano"],
+18:["Este regalo es ___ ti.|para","Thanks for the help.|Gracias por la ayuda"],
+19:["Mi hermana es ___ alta que yo.|más","This cake is better than that one.|Este pastel es mejor que ese"],
+20:["Ellos están ___. (bailar)|bailando","I am cooking dinner.|Estoy cocinando la cena"],
+21:["¡___ la tarea! (hacer, tú)|Haz","Open the gift!|¡Abre el regalo!"],
+22:["Mañana nosotros ___. (cantar)|cantaremos","Tomorrow I will travel.|Mañana viajaré"],
+23:["Yo ___ más tiempo. (querer)|querría","I would like to travel.|Me gustaría viajar"],
+24:["Yo ___ escrito una carta. (haber)|he","We have opened the gifts.|Hemos abierto los regalos"],
+25:["Espero que tú ___ feliz. (ser)|seas","I hope it snows.|Ojalá que nieve"]};
+const norm=s=>s.toLowerCase().replace(/[¿?¡!.,;:]/g,"").replace(/\s+/g," ").trim(),strip=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function items(n){const d=D[n],o=d[4].map(x=>({k:"mc",...Q(x),t:d[1],r:d[2]})),e=E[n];if(e){const a=e[0].split("|"),b=e[1].split("|");o.push({k:"type",q:a[0],ans:a[1],t:d[1],r:d[2]},{k:"build",q:b[0],ans:b[1],t:d[1],r:d[2]})}return o}
 const $=s=>document.querySelector(s),app=$("#app");
 const key=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
 const dk=n=>"2026-12-"+String(n).padStart(2,"0"),isOpen=n=>key()>=dk(n);
@@ -86,11 +113,19 @@ async function goog(){const m=$("#am"),{error}=await sb.auth.signInWithOAuth({pr
 async function sendLink(){const e=$("#em").value.trim(),m=$("#am");if(!e)return;m.textContent="Sending…";const{error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}});m.textContent=error?"Couldn’t send: "+error.message:"Check your inbox for the link."}
 function stats(){const d=Object.keys(S.done).length,t=days.filter(isOpen).length;return"<div class='card'><b>"+d+" of "+t+"</b> open doors completed"+(S.prac.n?" · Practice accuracy "+Math.round(100*S.prac.ok/S.prac.n)+"%":"")+"<div class='pr' style='margin-top:8px'><i style='width:"+(t?100*d/t:0)+"%'></i></div></div>"}
 function home(){view="cal";let h=stats()+"<div class='grid'>";const t=key();for(const n of days){const o=isOpen(n),c=(o?"":"lock ")+(t===dk(n)?"today ":"")+(S.done[n]?"done":"");h+="<button class='door "+c+"' "+(o?"onclick='lesson("+n+")'":"disabled")+"><b>"+(o?D[n][0]:"🔒")+"</b><span>Dec "+n+(o?"<br>"+D[n][1]:"")+"</span></button>"}app.innerHTML=h+"</div>";scrollTo(0,0)}
-function lesson(n){view="les";const d=D[n],b=S.done[n];app.innerHTML="<button class='g' onclick='home()'>← Back</button><div class='card'><div class='sub'>December "+n+"</div><h2 style='margin:0 0 8px'>"+d[0]+" "+d[1]+"</h2><p>"+d[2]+"</p><div class='ex'>"+d[3]+"</div>"+(b?"<p class='sub'>Best score: "+b.best+"/3</p>":"")+"</div><button class='n' onclick='startQ("+n+")'>"+(b?"Practice this door again":"Start 3-question practice")+"</button>";scrollTo(0,0)}
+function lesson(n){view="les";const d=D[n],b=S.done[n];app.innerHTML="<button class='g' onclick='home()'>← Back</button><div class='card'><div class='sub'>December "+n+"</div><h2 style='margin:0 0 8px'>"+d[0]+" "+d[1]+"</h2><p>"+d[2]+"</p><div class='ex'>"+d[3]+"</div>"+(b?"<p class='sub'>Best score: "+b.best+"/"+(b.total||3)+"</p>":"")+"</div><button class='n' onclick='startQ("+n+")'>"+(b?"Practice this door again":"Start 5-question practice")+"</button>";scrollTo(0,0)}
 const sh=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function quiz(items,title,done){view="quiz";let i=0,sc=0;const go=()=>{if(i>=items.length){app.innerHTML="<div class='card'><h2>"+sc+" / "+items.length+"</h2><p>"+(sc===items.length?"¡Perfecto! 🎉":sc>=items.length/2?"¡Muy bien! Keep going.":"Good effort — review and try again.")+"</p></div><button class='n' onclick='home()'>Back to calendar</button>";done(sc);return}const it=items[i],o=sh(it.o.map((t,k)=>({t,k})));app.innerHTML="<div class='sub'>"+title+" · "+(i+1)+"/"+items.length+"</div><div class='card'><p style='font-size:20px;margin:0'>"+it.q+"</p><div id='os'>"+o.map((x,k)=>"<button class='opt' data-k='"+x.k+"'>"+x.t+"</button>").join("")+"</div><div id='fb'></div></div>";document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const c=+b.dataset.k===it.a;if(c)sc++;document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.k===it.a)x.classList.add("ok")});if(!c)b.classList.add("bad");$("#fb").innerHTML=(c?"<p>✅ ¡Correcto!</p>":"<p>❌ Answer: <b>"+it.o[it.a]+"</b></p>")+(it.t?"<p class='sub'>Concept: "+it.t+"</p>":"")+"<button onclick='nx()'>"+(i+1<items.length?"Next":"Finish")+"</button>"})};window.nx=()=>{i++;go()};go()}
-function startQ(n){quiz(D[n][4].map(s=>({...Q(s)})),D[n][1],sc=>{const b=S.done[n];S.done[n]={best:Math.max(sc,b?b.best:0),last:sc};save()})}
-function prac(){const op=days.filter(isOpen),all=[];op.forEach(n=>D[n][4].forEach(s=>all.push({...Q(s),t:D[n][1]})));view="prac";if(!all.length){app.innerHTML="<div class='card'>Open a door first!</div>";return}const it=sh(all).slice(0,8);quiz(it,"Review mix",sc=>{S.prac.n+=it.length;S.prac.ok+=sc;save()})}
+function quiz(items,title,done){view="quiz";let i=0,sc=0,miss=[];
+const head=()=>"<div class='sub'>"+title+" · "+(i+1)+"/"+items.length+"</div><div class='pr' style='margin:4px 0 12px'><i style='width:"+100*i/items.length+"%'></i></div>";
+const res=(ok,it,ans,note)=>{if(ok)sc++;else miss.push(it);$("#fb").innerHTML=(ok?"<p>✅ ¡Correcto!</p>":"<p>❌ Answer: <b>"+ans+"</b>"+(note||"")+"</p>")+"<p class='sub'>"+it.t+": "+it.r+"</p><button onclick='nx()'>"+(i+1<items.length?"Next":"Finish")+"</button>"};
+const go=()=>{if(i>=items.length){window.MS=miss;app.innerHTML="<div class='card'><h2>"+sc+" / "+items.length+"</h2><p>"+(sc===items.length?"¡Perfecto! 🎉":sc>=items.length*.6?"¡Muy bien! Keep going.":"Good effort — review and try again.")+"</p>"+(miss.length?"<button class='n' onclick='quiz(MS,\"Retry missed\",()=>{})'>Retry "+miss.length+" missed</button> ":"")+"</div><button onclick='home()'>Back to calendar</button>";done(sc);return}
+const it=items[i];
+if(it.k==="mc"){const o=sh(it.o.map((t,k)=>({t,k})));app.innerHTML=head()+"<div class='card'><div class='sub'>Choose the answer</div><p style='font-size:20px;margin:6px 0'>"+it.q+"</p><div>"+o.map(x=>"<button class='opt' data-k='"+x.k+"'>"+x.t+"</button>").join("")+"</div><div id='fb'></div></div>";document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const c=+b.dataset.k===it.a;document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.k===it.a)x.classList.add("ok")});if(!c)b.classList.add("bad");res(c,it,it.o[it.a])})}
+else if(it.k==="type"){app.innerHTML=head()+"<div class='card'><div class='sub'>Type the answer</div><p style='font-size:20px;margin:6px 0 12px'>"+it.q+"</p><input id='ti' autocomplete='off' autocapitalize='off' spellcheck='false' class='in'><div style='margin:8px 0'>"+[..."áéíóúñ¿¡"].map(c=>"<button class='tk' data-c='"+c+"'>"+c+"</button>").join("")+"</div><div id='fb'><button id='ck'>Check</button></div></div>";const ti=$("#ti");ti.focus();document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ti.setRangeText(b.dataset.c,ti.selectionStart,ti.selectionEnd,"end");ti.focus()});const ck=()=>{if(ti.disabled)return;const v=norm(ti.value),a=norm(it.ans);ti.disabled=true;const ok=v===a;res(ok,it,it.ans,!ok&&v&&strip(v)===strip(a)?" (mind the accent!)":"")};$("#ck").onclick=ck;ti.onkeydown=e=>{if(e.key==="Enter")ck()}}
+else{let pool=sh(it.ans.split(" ").map((w,k)=>({w,k}))),ln=[],lock=false;app.innerHTML=head()+"<div class='card'><div class='sub'>Build the sentence in Spanish</div><p style='font-size:20px;margin:6px 0 12px'>"+it.q+"</p><div id='ln' class='ln'></div><div id='pl'></div><div id='fb' style='margin-top:10px'><button id='ck'>Check</button></div></div>";const draw=()=>{$("#ln").innerHTML=ln.map(x=>"<button class='tk' data-i='"+x.k+"' data-s='l'>"+x.w+"</button>").join("")||"<span class='sub'>Tap the words in order</span>";$("#pl").innerHTML=pool.map(x=>"<button class='tk' data-i='"+x.k+"' data-s='p'>"+x.w+"</button>").join("");document.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{if(lock)return;const k=+b.dataset.i,f=b.dataset.s==="p"?[pool,ln]:[ln,pool],j=f[0].findIndex(x=>x.k===k);f[1].push(f[0].splice(j,1)[0]);draw()})};draw();$("#ck").onclick=()=>{if(lock||!ln.length)return;lock=true;res(norm(ln.map(x=>x.w).join(" "))===norm(it.ans),it,it.ans)}}};
+window.nx=()=>{i++;go()};go()}
+function startQ(n){const it=items(n);quiz(it,D[n][1],sc=>{const b=S.done[n];S.done[n]={best:Math.max(sc,b&&b.total?b.best:0),last:sc,total:it.length};save()})}
+function prac(){const all=[];days.filter(isOpen).forEach(n=>items(n).forEach(x=>all.push(x)));view="prac";if(!all.length){app.innerHTML="<div class='card'>Open a door first!</div>";return}const it=sh(all).slice(0,10);quiz(it,"Review mix",sc=>{S.prac.n+=it.length;S.prac.ok+=sc;save()})}
 for(let i=0;i<14;i++){const s=document.createElement("span");s.className="s";s.textContent="❄";s.style.cssText="left:"+Math.random()*100+"%;font-size:"+(10+Math.random()*14)+"px;animation-duration:"+(9+Math.random()*12)+"s;animation-delay:-"+Math.random()*15+"s";document.body.appendChild(s)}
 home();tick();setInterval(tick,1000);
 </script></body></html>
