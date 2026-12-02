@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de Adviento</title>
+<style>
+:root{--bg:#fbf5ea;--card:#fff;--ink:#2a2420;--mut:#7a6f64;--red:#b3262e;--grn:#1f6b45;--gold:#c8962b;--line:#e6dac6;--lock:#efe6d5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16201b;--card:#1f2c25;--ink:#f3ecdf;--mut:#a99f90;--red:#e4575e;--grn:#5fc08c;--gold:#e3b44f;--line:#33443a;--lock:#1a251f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16201b;--card:#1f2c25;--ink:#f3ecdf;--mut:#a99f90;--red:#e4575e;--grn:#5fc08c;--gold:#e3b44f;--line:#33443a;--lock:#1a251f;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+.w{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:28px;margin:4px 0;color:var(--red);letter-spacing:.3px}
+.sub{color:var(--mut);margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
+.chip{font:13px system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--mut)}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--red);color:#fff}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.n{background:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.door{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative;color:var(--ink);font:inherit;padding:4px}
+.door b{font-size:26px;line-height:1}.door span{font:11px system-ui,sans-serif;color:var(--mut);text-align:center}
+.door.lock{background:var(--lock);cursor:not-allowed;opacity:.65}
+.door.today{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.door.done{border-color:var(--grn)}.door.done::after{content:"★";position:absolute;top:4px;right:7px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.ex{background:var(--bg);border-left:4px solid var(--gold);padding:8px 12px;border-radius:6px;font-style:italic}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.opt.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 20%,var(--bg))}.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 18%,var(--bg))}
+.pr{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.pr i{display:block;height:100%;background:var(--grn)}
+.s{position:fixed;top:-20px;color:var(--mut);opacity:.35;pointer-events:none;animation:f linear infinite}
+@keyframes f{to{transform:translateY(110vh) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){.s{display:none}}
+</style></head><body><div class="w">
+<h1>🎄 Calendario de Adviento</h1>
+<p class="sub">One new Spanish grammar door opens every day at 12:00 a.m. Eastern, December 2 – 25.</p>
+<div class="bar"><button id="b1" class="g" onclick="home()">Calendar</button><button id="b2" class="g" onclick="prac()">Practice</button><span class="chip" id="acct">Saving on this device</span><span class="chip" id="cd"></span></div>
+<div id="app"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+const Q=s=>{const p=s.split("|");return{q:p[0],o:p.slice(1,4),a:+p[4]}};
+const D={
+2:["🎅","Ser vs. estar","Ser = identity, origin, traits, time. Estar = location, feelings, temporary states.","Ella es doctora. Hoy está cansada.",["Mi madre ___ de México.|es|está|son|0","El café ___ frío ahora.|es|está|están|1","Nosotros ___ en casa.|somos|estamos|estoy|1"]],
+3:["🎁","Gender of nouns","Nouns are masculine (el/los) or feminine (la/las). Most -o words are masculine, most -a words feminine. Watch out: el día, la mano.","La nieve es blanca. El árbol es verde.",["___ nieve es blanca.|El|La|Los|1","___ día es frío.|La|El|Las|1","___ regalos son bonitos.|Los|Las|El|0"]],
+4:["🔔","Present tense: -ar verbs","Drop -ar and add -o, -as, -a, -amos, -an.","Canto villancicos. Ellos hablan español.",["Yo ___ villancicos. (cantar)|canto|cantas|canta|0","Ellos ___ español. (hablar)|hablamos|hablan|habla|1","Tú ___ galletas. (cocinar)|cocinas|cocina|cocino|0"]],
+5:["🍪","Present tense: -er / -ir verbs","-er: -o, -es, -e, -emos, -en. -ir: -o, -es, -e, -imos, -en.","Comemos turrón. Vivo en Florida.",["Nosotros ___ pavo. (comer)|comen|comemos|come|1","Ella ___ en Miami. (vivir)|vive|vives|vivo|0","Yo ___ una carta. (escribir)|escribe|escribo|escribes|1"]],
+6:["⛄","Tener expressions","Spanish uses tener for many states: tener frío, calor, hambre, sed, sueño, miedo, and for age (tener … años).","Tengo frío en diciembre. Ella tiene veinte años.",["Ella ___ 20 años.|es|tiene|está|1","Hace nieve y ___ frío.|tengo|soy|estoy|0","Nosotros ___ hambre.|tienen|tenemos|tengo|1"]],
+7:["🦌","Ir + a + infinitive","Talk about the near future: voy, vas, va, vamos, van + a + infinitive.","Voy a abrir un regalo.",["Ella ___ a viajar.|va|vas|voy|0","Vamos ___ cantar.|a|de|en|0","Nosotros ___ a decorar el árbol.|van|vamos|vais|1"]],
+8:["🌟","Adjective agreement","Adjectives match the noun in gender and number, and usually come after it.","Las luces brillantes. Una noche tranquila.",["Las casas son ___.|bonitos|bonitas|bonito|1","Los regalos son ___.|rojas|rojos|rojo|1","Una noche ___.|tranquilo|tranquilos|tranquila|2"]],
+9:["🍫","Gustar","Gustar works backwards: the thing liked is the subject. Use gusta (one thing / infinitive) or gustan (plural), with me, te, le, nos, les.","Me gustan los dulces. Nos gusta cantar.",["Me ___ la Navidad.|gusta|gustan|gusto|0","Le ___ los villancicos.|gusta|gustan|gustas|1","A nosotros ___ cantar.|nos gusta|nos gustan|me gusta|0"]],
+10:["🕯️","Stem-changing verbs","In many verbs the stem vowel changes (e→ie, o→ue, e→i) in every form except nosotros/vosotros.","Quiero chocolate. Podemos cantar. Ella duerme mucho.",["Yo ___ chocolate. (querer)|quiero|quero|queremos|0","Nosotros ___ cantar. (poder)|podemos|puedemos|pueden|0","Ella ___ mucho en invierno. (dormir)|dorme|duerme|dormimos|1"]],
+11:["🧦","Preterite: regular verbs","Completed past actions. -ar: -é, -aste, -ó, -amos, -aron. -er/-ir: -í, -iste, -ió, -imos, -ieron.","Ayer compré regalos.",["Ayer yo ___ el árbol. (decorar)|decoré|decoró|decorar|0","Ellos ___ la cena. (comer)|comieron|comió|comimos|0","Tú ___ una carta. (escribir)|escribió|escribiste|escribí|1"]],
+12:["🛷","Irregular preterite","Ir/ser: fui, fuiste, fue, fuimos, fueron. Hacer: hice, hiciste, hizo. Estar: estuve. Tener: tuve.","Fui al mercado. Ella hizo un pastel.",["Ayer yo ___ al mercado. (ir)|fui|fue|iba|0","Ella ___ un pastel. (hacer)|hice|hizo|hacía|1","Nosotros ___ en casa. (estar)|estuvimos|estamos|estuvieron|0"]],
+13:["📜","The imperfect","Habitual or ongoing past (“used to”). -ar: -aba, -abas, -aba, -ábamos, -aban. -er/-ir: -ía, -ías, -ía, -íamos, -ían. Irregular: ser (era), ir (iba), ver (veía).","De niño, cantaba cada diciembre.",["Cuando era niña, ___ nieve. (ver)|vi|veía|ve|1","Nosotros ___ villancicos cada año. (cantar)|cantábamos|cantamos|cantaron|0","Mi abuela siempre ___ amable. (ser)|fue|era|es|1"]],
+14:["⚖️","Preterite vs. imperfect","Imperfect sets the scene or describes habits; preterite reports a completed event or interruption.","Nevaba cuando llegué.",["Mientras yo ___, sonó el teléfono. (cocinar)|cociné|cocinaba|cocino|1","Ayer ___ un regalo. (recibir, yo)|recibía|recibí|recibo|1","Todos los años ___ a mis abuelos. (visitar, yo)|visité|visitaba|visito|1"]],
+15:["📦","Direct object pronouns","Replace the thing acted on: lo/la/los/las (also me, te, nos). They go before the conjugated verb.","Compré el regalo → Lo compré.",["Veo las luces. → ___ veo.|Las|Los|La|0","Compró el libro. → ___ compró.|La|Lo|Los|1","¿El pavo? ___ cocino hoy.|Lo|La|Le|0"]],
+16:["💌","Indirect object pronouns","Say to/for whom: me, te, le, nos, les.","Le doy un regalo a mi hermana.",["___ doy un regalo a ella.|Le|Les|Lo|0","Ellos ___ escriben a nosotros.|nos|les|le|0","Mamá ___ cocina a mis hermanos.|le|les|nos|1"]],
+17:["🛁","Reflexive verbs","Actions you do to yourself: me, te, se, nos, se + verb.","Me visto con un suéter.",["Yo ___ a las seis. (levantarse)|me levanto|se levanta|levanto|0","Ella ___ rápido. (vestirse)|se viste|me visto|te vistes|0","Nosotros ___ temprano. (acostarse)|nos acostamos|se acuestan|nos acuestamos|0"]],
+18:["🎀","Por vs. para","Para: purpose, recipient, deadline, destination. Por: reason, duration, “through”, exchange.","Este regalo es para ti. Gracias por todo.",["El regalo es ___ mi madre.|por|para|de|1","Gracias ___ la ayuda.|por|para|a|0","Estudio ___ ser maestro.|por|para|en|1"]],
+19:["❄️","Comparatives","más/menos + adj + que; tan + adj + como. Irregular: mejor, peor, mayor, menor.","El invierno es más frío que el otoño.",["Diciembre es ___ frío que julio.|más|tan|mejor|0","Eres ___ alta como yo.|más|tan|que|1","Este pastel es ___ que el otro. (good)|más bueno|mejor|bien|1"]],
+20:["🍷","Present progressive","What’s happening right now: estar + -ando / -iendo. Note: leyendo, durmiendo.","Estoy cocinando.",["Estamos ___ villancicos. (cantar)|cantando|cantamos|cantar|0","Ella está ___. (comer)|comiendo|comendo|comer|0","Ellos están ___ un libro. (leer)|leiendo|leyendo|leyeron|1"]],
+21:["📣","Tú commands (affirmative)","Use the él/ella present form: abre, come, habla. Irregular: ven, ten, sal, haz, di, ve, pon, sé.","¡Abre tu regalo! ¡Ven aquí!",["¡___ la puerta! (abrir)|Abres|Abre|Abrir|1","¡___ aquí! (venir)|Ven|Viene|Vienes|0","¡___ la tarea! (hacer)|Hace|Haz|Hacer|1"]],
+22:["🔮","Future tense","Add endings to the infinitive: -é, -ás, -á, -emos, -án. Irregular stems: tendr-, har-, podr-, dir-.","Mañana cantaremos.",["Mañana yo ___. (viajar)|viajaré|viajo|viajaba|0","Ellos ___ una fiesta. (hacer)|harán|hacerán|hacen|0","Nosotros ___ tiempo. (tener)|tendremos|teneremos|tenemos|0"]],
+23:["🕰️","Conditional","“Would”: infinitive + -ía, -ías, -ía, -íamos, -ían. Same irregular stems as the future.","Me gustaría viajar. Iría a España.",["Yo ___ a España. (ir)|iría|iré|iba|0","Me ___ un chocolate caliente. (gustar)|gustaría|gustará|gustaba|0","Ella dijo que ___ mañana. (llegar)|llegaría|llegará|llega|0"]],
+24:["🌙","Present perfect","“Have done”: haber (he, has, ha, hemos, han) + participle (-ado / -ido). Irregular: hecho, escrito, visto, dicho, puesto, abierto.","He comprado los regalos.",["Yo ___ comido turrón.|he|has|ha|0","Ella ha ___ la carta. (escribir)|escribido|escrito|escribiendo|1","Nosotros ___ visto la nieve.|han|hemos|hay|1"]],
+25:["⭐","Subjunctive wishes","After ojalá (que), espero que, quiero que, use the present subjunctive: switch the vowel (-ar → -e, -er/-ir → -a).","Ojalá que tengas una feliz Navidad.",["Ojalá que ___ buen tiempo. (hacer)|haga|hace|hará|0","Espero que tú ___ feliz. (ser)|eres|seas|serás|1","Quiero que ellos ___ a la fiesta. (venir)|vengan|vienen|venir|0"]]};
+const $=s=>document.querySelector(s),app=$("#app");
+const key=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
+const dk=n=>"2026-12-"+String(n).padStart(2,"0"),isOpen=n=>key()>=dk(n);
+const days=Object.keys(D).map(Number);
+function left(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return 86400-(g("hour")*3600+g("minute")*60+g("second"))}
+let S={done:{},prac:{n:0,ok:0}},ref=null,view="cal",lastKey=key();
+const pad=n=>String(n).padStart(2,"0");
+function tick(){const k=key(),c=$("#cd");if(k<"2026-12-25"){const s=left();c.textContent="Next door in "+pad(s/3600|0)+":"+pad(s%3600/60|0)+":"+pad(s%60)}else c.textContent="¡Feliz Navidad!";if(k!==lastKey){lastKey=k;if(view==="cal")home()}}
+function save(){try{localStorage.setItem("adv26",JSON.stringify(S))}catch(e){}if(sb&&user)sb.from("progress").upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error.message)})}
+try{const l=JSON.parse(localStorage.getItem("adv26")||"null");if(l)S=l}catch(e){}
+const SB_URL="https://ytawmhnycmlhbjppwylg.supabase.co";
+const SB_KEY="sb_publishable_D4LYrUHobMP9A70Th84LDA_IU7RnuqM";
+let sb=null,user=null;
+try{if(SB_URL.startsWith("https://"))sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+function merge(a,b){const d={...a.done};for(const k in b.done)d[k]={best:Math.max(d[k]?d[k].best:0,b.done[k].best),last:b.done[k].last};return{done:d,prac:a.prac.n>=b.prac.n?a.prac:b.prac}}
+function refreshAcct(){const c=$("#acct");c.textContent=user?"☃ "+user.email+" · synced · sign out":sb?"Sign in to save progress":"Saving on this device";c.onclick=user?()=>sb.auth.signOut():sb?authView:null;c.style.cursor=c.onclick?"pointer":"default"}
+async function onUser(u){user=u;if(u){try{const{data}=await sb.from("progress").select("data").eq("user_id",u.id).maybeSingle();if(data&&data.data&&data.data.done)S=merge(S,data.data)}catch(e){}save()}refreshAcct();if(view==="cal"||view==="auth")home()}
+if(sb)sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){S={done:{},prac:{n:0,ok:0}};try{localStorage.removeItem("adv26")}catch(e){}}setTimeout(()=>onUser(ses?ses.user:null),0)});else refreshAcct();
+function authView(){view="auth";app.innerHTML="<button class='g' onclick='home()'>← Back</button><div class='card'><h2 style='margin-top:0'>Save your progress</h2><p>Enter your email and we’ll send a sign-in link. No password needed, and it creates your account the first time. Progress you’ve made as a guest is kept.</p><input id='em' type='email' placeholder='you@example.com' style='width:100%;padding:10px;font:16px system-ui;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px'><button onclick='sendLink()'>Email me a link</button><p id='am' class='sub'></p></div>"}
+async function sendLink(){const e=$("#em").value.trim(),m=$("#am");if(!e)return;m.textContent="Sending…";const{error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}});m.textContent=error?"Couldn’t send: "+error.message:"Check your inbox for the link."}
+function stats(){const d=Object.keys(S.done).length,t=days.filter(isOpen).length;return"<div class='card'><b>"+d+" of "+t+"</b> open doors completed"+(S.prac.n?" · Practice accuracy "+Math.round(100*S.prac.ok/S.prac.n)+"%":"")+"<div class='pr' style='margin-top:8px'><i style='width:"+(t?100*d/t:0)+"%'></i></div></div>"}
+function home(){view="cal";let h=stats()+"<div class='grid'>";const t=key();for(const n of days){const o=isOpen(n),c=(o?"":"lock ")+(t===dk(n)?"today ":"")+(S.done[n]?"done":"");h+="<button class='door "+c+"' "+(o?"onclick='lesson("+n+")'":"disabled")+"><b>"+(o?D[n][0]:"🔒")+"</b><span>Dec "+n+(o?"<br>"+D[n][1]:"")+"</span></button>"}app.innerHTML=h+"</div>";scrollTo(0,0)}
+function lesson(n){view="les";const d=D[n],b=S.done[n];app.innerHTML="<button class='g' onclick='home()'>← Back</button><div class='card'><div class='sub'>December "+n+"</div><h2 style='margin:0 0 8px'>"+d[0]+" "+d[1]+"</h2><p>"+d[2]+"</p><div class='ex'>"+d[3]+"</div>"+(b?"<p class='sub'>Best score: "+b.best+"/3</p>":"")+"</div><button class='n' onclick='startQ("+n+")'>"+(b?"Practice this door again":"Start 3-question practice")+"</button>";scrollTo(0,0)}
+const sh=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(items,title,done){view="quiz";let i=0,sc=0;const go=()=>{if(i>=items.length){app.innerHTML="<div class='card'><h2>"+sc+" / "+items.length+"</h2><p>"+(sc===items.length?"¡Perfecto! 🎉":sc>=items.length/2?"¡Muy bien! Keep going.":"Good effort — review and try again.")+"</p></div><button class='n' onclick='home()'>Back to calendar</button>";done(sc);return}const it=items[i],o=sh(it.o.map((t,k)=>({t,k})));app.innerHTML="<div class='sub'>"+title+" · "+(i+1)+"/"+items.length+"</div><div class='card'><p style='font-size:20px;margin:0'>"+it.q+"</p><div id='os'>"+o.map((x,k)=>"<button class='opt' data-k='"+x.k+"'>"+x.t+"</button>").join("")+"</div><div id='fb'></div></div>";document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const c=+b.dataset.k===it.a;if(c)sc++;document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.k===it.a)x.classList.add("ok")});if(!c)b.classList.add("bad");$("#fb").innerHTML=(c?"<p>✅ ¡Correcto!</p>":"<p>❌ Answer: <b>"+it.o[it.a]+"</b></p>")+(it.t?"<p class='sub'>Concept: "+it.t+"</p>":"")+"<button onclick='nx()'>"+(i+1<items.length?"Next":"Finish")+"</button>"})};window.nx=()=>{i++;go()};go()}
+function startQ(n){quiz(D[n][4].map(s=>({...Q(s)})),D[n][1],sc=>{const b=S.done[n];S.done[n]={best:Math.max(sc,b?b.best:0),last:sc};save()})}
+function prac(){const op=days.filter(isOpen),all=[];op.forEach(n=>D[n][4].forEach(s=>all.push({...Q(s),t:D[n][1]})));view="prac";if(!all.length){app.innerHTML="<div class='card'>Open a door first!</div>";return}const it=sh(all).slice(0,8);quiz(it,"Review mix",sc=>{S.prac.n+=it.length;S.prac.ok+=sc;save()})}
+for(let i=0;i<14;i++){const s=document.createElement("span");s.className="s";s.textContent="❄";s.style.cssText="left:"+Math.random()*100+"%;font-size:"+(10+Math.random()*14)+"px;animation-duration:"+(9+Math.random()*12)+"s;animation-delay:-"+Math.random()*15+"s";document.body.appendChild(s)}
+home();tick();setInterval(tick,1000);
+</script></body></html>
